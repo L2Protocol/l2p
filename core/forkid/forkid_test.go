@@ -48,21 +48,21 @@ func TestCreation(t *testing.T) {
 			params.MainnetChainConfig,
 			core.DefaultGenesisBlock().ToBlock(),
 			[]testcase{
-				{0, 0, ID{Hash: checksumToBytes(0xbf5d9685), Next: 2}},                     // Unsynced
-				{2, 0, ID{Hash: checksumToBytes(0x3e68f211), Next: 5}},                     // First Euler block
-				{5, 0, ID{Hash: checksumToBytes(0xac0eba73), Next: 6}},                     // First Planck block
-				{6, 0, ID{Hash: checksumToBytes(0xa546ef26), Next: 7}},                     // First Luban block
-				{7, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 8}},                     // First Plato block
-				{8, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: 1792411200}},            // First Berlin, London and Hertz block
-				{100, 1792411199, ID{Hash: checksumToBytes(0x2ddeab44), Next: 1792411200}}, // Last pre-Shanghai block
-				{100, 1792411200, ID{Hash: checksumToBytes(0x6125baf3), Next: 1792411300}}, // First Shanghai and Kepler block
-				{100, 1792411300, ID{Hash: checksumToBytes(0x398e88c4), Next: 1792411400}}, // First Feynman block
-				{100, 1792411400, ID{Hash: checksumToBytes(0x34b9dd7e), Next: 1792411420}}, // First Cancun and Haber block
-				{100, 1792411420, ID{Hash: checksumToBytes(0xf957f6d8), Next: 1792411430}}, // First Bohr block
-				{100, 1792411430, ID{Hash: checksumToBytes(0xa308fa9f), Next: 1792411440}}, // First Prague block
-				{100, 1792411440, ID{Hash: checksumToBytes(0x3c5f8306), Next: 1792411450}}, // First Lorentz block
-				{100, 1792411450, ID{Hash: checksumToBytes(0xd768d8b4), Next: 0}},          // First Osaka block
-				{1000000, 2000000000, ID{Hash: checksumToBytes(0xd768d8b4), Next: 0}},      // Future Osaka block
+				{0, 0, ID{Hash: checksumToBytes(0xc612edd7), Next: 2}},                     // Unsynced
+				{2, 0, ID{Hash: checksumToBytes(0xcdc8b87c), Next: 5}},                     // First Euler block
+				{5, 0, ID{Hash: checksumToBytes(0x11131e4d), Next: 6}},                     // First Planck block
+				{6, 0, ID{Hash: checksumToBytes(0xd1fa84f4), Next: 7}},                     // First Luban block
+				{7, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 8}},                     // First Plato block
+				{8, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: 1796563200}},            // First Berlin, London and Hertz block
+				{100, 1796563199, ID{Hash: checksumToBytes(0xda0d64c3), Next: 1796563200}}, // Last pre-Shanghai block
+				{100, 1796563200, ID{Hash: checksumToBytes(0x1b05c812), Next: 1796563300}}, // First Shanghai and Kepler block
+				{100, 1796563300, ID{Hash: checksumToBytes(0x2340e1cd), Next: 1796563400}}, // First Feynman block
+				{100, 1796563400, ID{Hash: checksumToBytes(0xb7fc7e69), Next: 1796563420}}, // First Cancun and Haber block
+				{100, 1796563420, ID{Hash: checksumToBytes(0xd32f1769), Next: 1796563430}}, // First Bohr block
+				{100, 1796563430, ID{Hash: checksumToBytes(0xf31578e1), Next: 1796563440}}, // First Prague block
+				{100, 1796563440, ID{Hash: checksumToBytes(0x9ec1641c), Next: 1796563450}}, // First Lorentz block
+				{100, 1796563450, ID{Hash: checksumToBytes(0x520997e6), Next: 0}},          // First Osaka block
+				{1000000, 2000000000, ID{Hash: checksumToBytes(0x520997e6), Next: 0}},      // Future Osaka block
 			},
 		},
 	}
@@ -103,64 +103,64 @@ func TestValidation(t *testing.T) {
 		//------------------
 
 		// Local is on the last block based fork, remote announces the same. No future fork is announced.
-		{&blockConfig, 8, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: 0}, nil},
+		{&blockConfig, 8, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: 0}, nil},
 
 		// Local is on the last block based fork, remote announces the same. Remote also announces a next
 		// fork at block 0xffffffff, but that is uncertain.
-		{&blockConfig, 8, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: math.MaxUint64}, nil},
+		{&blockConfig, 8, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: math.MaxUint64}, nil},
 
 		// Local is currently in Plato only (so it's aware of Berlin), remote announces also Plato, but
 		// it's not yet aware of Berlin (e.g. non updated node before the fork). In this case we don't
 		// know if Berlin passed yet or not.
-		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 0}, nil},
+		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 0}, nil},
 
 		// Local is currently in Plato only (so it's aware of Berlin), remote announces also Plato, and
 		// it's also aware of Berlin (e.g. updated node before the fork). We don't know if Berlin passed
 		// yet (will pass) or not.
-		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 8}, nil},
+		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 8}, nil},
 
 		// Local is currently in Plato only (so it's aware of Berlin), remote announces also Plato, and
 		// it's also aware of some random fork (e.g. misconfigured Berlin). As neither forks passed at
 		// neither nodes, they may mismatch, but we still connect for now.
-		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0x50710e72), Next: math.MaxUint64}, nil},
+		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: math.MaxUint64}, nil},
 
 		// Local is exactly on Berlin, remote announces Plato + knowledge about Berlin. Remote is simply
 		// out of sync, accept.
-		{&blockConfig, 8, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 8}, nil},
+		{&blockConfig, 8, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 8}, nil},
 
 		// Local is past Berlin, remote announces Plato + knowledge about Berlin. Remote is simply out of
 		// sync, accept.
-		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 8}, nil},
+		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 8}, nil},
 
 		// Local is past Berlin, remote announces Luban + knowledge about Plato. Remote is definitely out
 		// of sync. It may or may not need the Berlin update, we don't know yet.
-		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0xa546ef26), Next: 7}, nil},
+		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0xd1fa84f4), Next: 7}, nil},
 
 		// Local is in Planck, remote announces Berlin. Local is out of sync, accept.
-		{&blockConfig, 5, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: 0}, nil},
+		{&blockConfig, 5, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: 0}, nil},
 
 		// Local is past Berlin. Remote announces Plato but is not aware of further forks. Remote needs
 		// a software update.
-		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 0}, ErrRemoteStale},
+		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 0}, ErrRemoteStale},
 
 		// Local is past Berlin, and isn't aware of more forks. Remote announces Berlin + 0xffffffff.
 		// Local needs a software update, reject.
-		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(checksumUpdate(0x2ddeab44, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
+		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(checksumUpdate(0xda0d64c3, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
 
 		// Local is in Plato, and is aware of Berlin. Remote announces Berlin + 0xffffffff. Local needs a
 		// software update, reject.
-		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(checksumUpdate(0x2ddeab44, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
+		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(checksumUpdate(0xda0d64c3, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
 
 		// Local is past Berlin, remote is on a completely different chain.
 		{&blockConfig, 100, 0, ID{Hash: checksumToBytes(0x12345678), Next: 0}, ErrLocalIncompatibleOrStale},
 
 		// Local is past Berlin, far in the future. Remote announces Gopherium (non existing fork) at some
 		// future block 88888888, for itself, but past block for local. Local is incompatible.
-		{&blockConfig, 88888888, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: 88888888}, ErrLocalIncompatibleOrStale},
+		{&blockConfig, 88888888, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: 88888888}, ErrLocalIncompatibleOrStale},
 
 		// Local is in Plato. Remote is also in Plato, but announces Gopherium (non existing fork) at
 		// block 7, before Berlin. Local is incompatible.
-		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0x50710e72), Next: 7}, ErrLocalIncompatibleOrStale},
+		{&blockConfig, 7, 0, ID{Hash: checksumToBytes(0xfca2f20d), Next: 7}, ErrLocalIncompatibleOrStale},
 
 		//------------------------------------
 		// Block to timestamp transition tests
@@ -169,85 +169,85 @@ func TestValidation(t *testing.T) {
 		// Local is currently in Berlin only (so it's aware of Shanghai), remote announces also Berlin,
 		// but it's not yet aware of Shanghai (e.g. non updated node before the fork). In this case we
 		// don't know if Shanghai passed yet or not.
-		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: 0}, nil},
+		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: 0}, nil},
 
 		// Local is currently in Berlin only (so it's aware of Shanghai), remote announces also Berlin,
 		// and it's also aware of Shanghai (e.g. updated node before the fork). We don't know if Shanghai
 		// passed yet (will pass) or not.
-		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: 1792411200}, nil},
+		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: 1796563200}, nil},
 
 		// Local is currently in Berlin only (so it's aware of Shanghai), remote announces also Berlin,
 		// and it's also aware of some random fork (e.g. misconfigured Shanghai). As neither forks passed
 		// at neither nodes, they may mismatch, but we still connect for now.
-		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0x2ddeab44), Next: math.MaxUint64}, nil},
+		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0xda0d64c3), Next: math.MaxUint64}, nil},
 
 		// Local is exactly on Shanghai, remote announces Berlin + knowledge about Shanghai. Remote is
 		// simply out of sync, accept.
-		{params.MainnetChainConfig, 100, 1792411200, ID{Hash: checksumToBytes(0x2ddeab44), Next: 1792411200}, nil},
+		{params.MainnetChainConfig, 100, 1796563200, ID{Hash: checksumToBytes(0xda0d64c3), Next: 1796563200}, nil},
 
 		// Local is in Shanghai, remote announces Berlin + knowledge about Shanghai. Remote is simply out
 		// of sync, accept.
-		{params.MainnetChainConfig, 123456, 1792411201, ID{Hash: checksumToBytes(0x2ddeab44), Next: 1792411200}, nil},
+		{params.MainnetChainConfig, 123456, 1796563201, ID{Hash: checksumToBytes(0xda0d64c3), Next: 1796563200}, nil},
 
 		// Local is in Berlin, remote announces Shanghai. Local is out of sync, accept.
-		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0x6125baf3), Next: 0}, nil},
+		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(0x1b05c812), Next: 0}, nil},
 
 		// Local is in Shanghai. Remote announces Berlin but is not aware of further forks. Remote needs a
 		// software update.
-		{params.MainnetChainConfig, 100, 1792411200, ID{Hash: checksumToBytes(0x2ddeab44), Next: 0}, ErrRemoteStale},
+		{params.MainnetChainConfig, 100, 1796563200, ID{Hash: checksumToBytes(0xda0d64c3), Next: 0}, ErrRemoteStale},
 
 		// Local is in Berlin, and is aware of Shanghai. Remote announces Shanghai + 0xffffffff. Local
 		// needs a software update, reject.
-		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(checksumUpdate(0x6125baf3, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
+		{params.MainnetChainConfig, 8, 0, ID{Hash: checksumToBytes(checksumUpdate(0x1b05c812, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
 
 		//----------------------
 		// Timestamp based tests
 		//----------------------
 
 		// Local is on the last fork, remote announces the same. No future fork is announced.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(0x3c5f8306), Next: 0}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(0x9ec1641c), Next: 0}, nil},
 
 		// Local is on the last fork, remote announces the same. Remote also announces a next fork at
 		// time 0xffffffff, but that is uncertain.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(0x3c5f8306), Next: math.MaxUint64}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(0x9ec1641c), Next: math.MaxUint64}, nil},
 
 		// Local is currently in Prague only (so it's aware of Lorentz), remote announces also Prague, but
 		// it's not yet aware of Lorentz. In this case we don't know if Lorentz passed yet or not.
-		{params.MainnetChainConfig, 1000000, 1792411430, ID{Hash: checksumToBytes(0xa308fa9f), Next: 0}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563430, ID{Hash: checksumToBytes(0xf31578e1), Next: 0}, nil},
 
 		// Local is currently in Prague only (so it's aware of Lorentz), remote announces also Prague, and
 		// it's also aware of Lorentz. We don't know if Lorentz passed yet (will pass) or not.
-		{params.MainnetChainConfig, 1000000, 1792411430, ID{Hash: checksumToBytes(0xa308fa9f), Next: 1792411440}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563430, ID{Hash: checksumToBytes(0xf31578e1), Next: 1796563440}, nil},
 
 		// Local is exactly on Lorentz, remote announces Prague + knowledge about Lorentz. Remote is
 		// simply out of sync, accept.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(0xa308fa9f), Next: 1792411440}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(0xf31578e1), Next: 1796563440}, nil},
 
 		// Local is in Lorentz, remote announces Bohr + knowledge about Prague. Remote is definitely out
 		// of sync. It may or may not need the Lorentz update, we don't know yet.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(0xf957f6d8), Next: 1792411430}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(0xd32f1769), Next: 1796563430}, nil},
 
 		// Local is in Prague, remote announces Lorentz. Local is out of sync, accept.
-		{params.MainnetChainConfig, 1000000, 1792411430, ID{Hash: checksumToBytes(0x3c5f8306), Next: 0}, nil},
+		{params.MainnetChainConfig, 1000000, 1796563430, ID{Hash: checksumToBytes(0x9ec1641c), Next: 0}, nil},
 
 		// Local is in Lorentz. Remote announces Prague but is not aware of further forks. Remote needs a
 		// software update.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(0xa308fa9f), Next: 0}, ErrRemoteStale},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(0xf31578e1), Next: 0}, ErrRemoteStale},
 
 		// Local is in Lorentz, and isn't aware of more forks. Remote announces Lorentz + 0xffffffff.
 		// Local needs a software update, reject.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(checksumUpdate(0x3c5f8306, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(checksumUpdate(0x9ec1641c, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
 
 		// Local is in Lorentz, remote is on a completely different chain.
-		{params.MainnetChainConfig, 1000000, 1792411440, ID{Hash: checksumToBytes(0x12345678), Next: 0}, ErrLocalIncompatibleOrStale},
+		{params.MainnetChainConfig, 1000000, 1796563440, ID{Hash: checksumToBytes(0x12345678), Next: 0}, ErrLocalIncompatibleOrStale},
 
 		// Local is in Osaka, far in the future. Remote announces Gopherium (non existing fork) at some
 		// future timestamp 8888888888, for itself, but past timestamp for local. Local is incompatible.
-		{params.MainnetChainConfig, 88888888, 8888888888, ID{Hash: checksumToBytes(0xd768d8b4), Next: 8888888888}, ErrLocalIncompatibleOrStale},
+		{params.MainnetChainConfig, 88888888, 8888888888, ID{Hash: checksumToBytes(0x520997e6), Next: 8888888888}, ErrLocalIncompatibleOrStale},
 
 		// Local is in Prague. Remote is also in Prague, but announces Gopherium (non existing fork) at
-		// timestamp 1792411430, before Lorentz. Local is incompatible.
-		{params.MainnetChainConfig, 1000000, 1792411430, ID{Hash: checksumToBytes(0xa308fa9f), Next: 1792411430}, ErrLocalIncompatibleOrStale},
+		// timestamp 1796563430, before Lorentz. Local is incompatible.
+		{params.MainnetChainConfig, 1000000, 1796563430, ID{Hash: checksumToBytes(0xf31578e1), Next: 1796563430}, ErrLocalIncompatibleOrStale},
 	}
 	genesis := core.DefaultGenesisBlock().ToBlock()
 	for i, tt := range tests {
