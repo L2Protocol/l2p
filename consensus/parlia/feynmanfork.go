@@ -126,7 +126,48 @@ func (p *Parlia) updateValidatorSetV2(state vm.StateDB, header *types.Header, ch
 	return p.applyTransaction(msg, state, header, chain, txs, receipts, receivedTxs, usedGas, mode, tracer)
 }
 
+// electionInfoPageSize is the number of registered validators read from StakeHub per call.
+// The registry only grows, so reading it in a single call would in the end exceed the gas cap
+// that applies to calls. A page of 50 costs about 1.4M gas.
+const electionInfoPageSize = 50
+
 func (p *Parlia) getValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]ValidatorItem, error) {
+	return collectValidatorElectionInfo(electionInfoPageSize, func(offset, limit uint64) ([]ValidatorItem, uint64, error) {
+		return p.getValidatorElectionInfoPage(blockNr, offset, limit)
+	})
+}
+
+// collectValidatorElectionInfo reads the whole validator registry page by page, in registry order.
+// fetch returns the validators in [offset, offset+limit) and the total number of validators.
+func collectValidatorElectionInfo(pageSize uint64, fetch func(offset, limit uint64) ([]ValidatorItem, uint64, error)) ([]ValidatorItem, error) {
+	validatorItems := make([]ValidatorItem, 0)
+	var totalLength uint64
+	for offset := uint64(0); ; {
+		page, total, err := fetch(offset, pageSize)
+		if err != nil {
+			return nil, err
+		}
+		if offset == 0 {
+			totalLength = total
+		} else if total != totalLength {
+			return nil, errors.New("validator length changed between pages")
+		}
+		expected := uint64(0)
+		if offset < totalLength {
+			expected = min(pageSize, totalLength-offset)
+		}
+		if uint64(len(page)) != expected {
+			return nil, errors.New("validator length not match")
+		}
+		validatorItems = append(validatorItems, page...)
+		offset += expected
+		if offset >= totalLength {
+			return validatorItems, nil
+		}
+	}
+}
+
+func (p *Parlia) getValidatorElectionInfoPage(blockNr rpc.BlockNumberOrHash, offset, limit uint64) ([]ValidatorItem, uint64, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -134,10 +175,10 @@ func (p *Parlia) getValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]Vali
 	toAddress := common.HexToAddress(systemcontracts.StakeHubContract)
 	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
 
-	data, err := p.stakeHubABI.Pack(method, big.NewInt(0), big.NewInt(0))
+	data, err := p.stakeHubABI.Pack(method, new(big.Int).SetUint64(offset), new(big.Int).SetUint64(limit))
 	if err != nil {
 		log.Error("Unable to pack tx for getValidatorElectionInfo", "error", err)
-		return nil, err
+		return nil, 0, err
 	}
 	msgData := (hexutil.Bytes)(data)
 
@@ -147,7 +188,7 @@ func (p *Parlia) getValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]Vali
 		Data: &msgData,
 	}, &blockNr, nil, nil)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	var validators []common.Address
@@ -155,10 +196,10 @@ func (p *Parlia) getValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]Vali
 	var voteAddrs [][]byte
 	var totalLength *big.Int
 	if err := p.stakeHubABI.UnpackIntoInterface(&[]interface{}{&validators, &votingPowers, &voteAddrs, &totalLength}, method, result); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	if totalLength.Int64() != int64(len(validators)) || totalLength.Int64() != int64(len(votingPowers)) || totalLength.Int64() != int64(len(voteAddrs)) {
-		return nil, errors.New("validator length not match")
+	if !totalLength.IsUint64() || len(validators) != len(votingPowers) || len(validators) != len(voteAddrs) {
+		return nil, 0, errors.New("validator length not match")
 	}
 
 	validatorItems := make([]ValidatorItem, len(validators))
@@ -170,7 +211,7 @@ func (p *Parlia) getValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]Vali
 		}
 	}
 
-	return validatorItems, nil
+	return validatorItems, totalLength.Uint64(), nil
 }
 
 func (p *Parlia) getMaxElectedValidators(blockNr rpc.BlockNumberOrHash) (maxElectedValidators *big.Int, err error) {
