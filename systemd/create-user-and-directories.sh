@@ -27,6 +27,8 @@ geth --datadir /var/lib/geth \
   --history.transactions 0 \
   init ./genesis.json
 
+  chown geth:geth -R /var/lib/geth
+
   #Validator node
   geth --datadir /var/lib/geth \
   --syncmode full \
