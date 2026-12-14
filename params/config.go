@@ -28,7 +28,7 @@ import (
 
 // Genesis hashes to enforce below configs on.
 var (
-	MainnetGenesisHash = common.HexToHash("0x3d0556d6285e6303a011a3946bf90ccc67896eda986329acd4919fc02b30575f")
+	MainnetGenesisHash = common.HexToHash("0x7a71327b14cdf5c87506d07be611f39eb5b73679314ef5d190a7329c4e86faf9")
 )
 
 func newUint64(val uint64) *uint64 { return &val }
@@ -61,17 +61,17 @@ var (
 		BerlinBlock:         big.NewInt(8),
 		LondonBlock:         big.NewInt(8),
 		HertzBlock:          big.NewInt(8),
-		ShanghaiTime:        newUint64(1797010200),
-		KeplerTime:          newUint64(1797010200),
-		FeynmanTime:         newUint64(1797010300),
-		CancunTime:          newUint64(1797010400),
-		HaberTime:           newUint64(1797010400),
-		BohrTime:            newUint64(1797010420),
-		PragueTime:          newUint64(1797010430),
-		LorentzTime:         newUint64(1797010440),
+		ShanghaiTime:        newUint64(1797253200),
+		KeplerTime:          newUint64(1797253200),
+		FeynmanTime:         newUint64(1797253300),
+		CancunTime:          newUint64(1797253400),
+		HaberTime:           newUint64(1797253400),
+		BohrTime:            newUint64(1797253420),
+		PragueTime:          newUint64(1797253430),
+		LorentzTime:         newUint64(1797253440),
 		MaxwellTime:         nil,
 		FermiTime:           nil,
-		OsakaTime:           newUint64(1797010450),
+		OsakaTime:           newUint64(1797253450),
 
 		Parlia: &ParliaConfig{},
 		BlobScheduleConfig: &BlobScheduleConfig{
